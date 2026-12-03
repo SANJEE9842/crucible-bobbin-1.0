@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[G1670] Crucible Bobbin — Foundry Strategy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ================= SCREEN 1: LOGIN / REGISTER ================= -->
+  <section id="auth-screen" class="screen active">
+    <div class="auth-card">
+      <div class="badge">FOUNDRY TERMINAL // G1670</div>
+      <h1 class="brand-title">CRUCIBLE BOBBIN</h1>
+      <p class="brand-sub">
+        Wind tensioned molten thread across smelting halls. Rotate mirrors 45°, ride thermal drafts, and beat cooling slag crusts.
+      </p>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" type="button">Operator Login</button>
+        <button id="tab-register" class="tab-btn" type="button">New Operator</button>
+      </div>
+
+      <form id="auth-form" autocomplete="off">
+        <div class="field">
+          <label for="username">Operator ID</label>
+          <input id="username" type="text" placeholder="e.g. forge_master" required minlength="3" maxlength="20" />
+        </div>
+        <div class="field">
+          <label for="password">Access Key</label>
+          <input id="password" type="password" placeholder="Enter access key" required minlength="3" />
+        </div>
+        <div id="auth-error" class="error-msg" aria-live="polite"></div>
+        <button id="auth-submit" class="btn btn-primary full-width" type="submit">Enter Smelting Hall</button>
+      </form>
+
+      <div class="divider"><span>OR</span></div>
+
+      <button id="btn-demo" class="btn btn-secondary full-width" type="button">
+        Quick Demo Operator (Instant Play)
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 2: 10-PHASE MISSION MAP ================= -->
+  <section id="map-screen" class="screen">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="tag">G1670</span>
+        <h2>Smelting Hall Mission Map</h2>
+      </div>
+      <div class="topbar-right">
+        <span id="operator-badge" class="operator-pill"></span>
+        <label class="toggle-preview">
+          <input type="checkbox" id="unlock-all-toggle" />
+          <span>Unlock All Phases</span>
+        </label>
+        <button id="btn-logout" class="btn btn-ghost" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="map-container">
+      <div class="map-intro">
+        <p>Complete all <strong>10 Foundry Phases</strong>. Every switch toggle rotates all mirror panels by <strong>+45°</strong>.</p>
+        <div id="progress-summary" class="progress-pill">0 / 10 Phases Cleared</div>
+      </div>
+
+      <div id="phase-grid" class="phase-grid"></div>
+    </main>
+  </section>
+
+  <!-- ================= SCREEN 3: GAMEPLAY ================= -->
+  <section id="game-screen" class="screen">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-back-map" class="btn btn-ghost" type="button">← Mission Map</button>
+        <div>
+          <h2 id="hud-phase-title">Phase 1</h2>
+          <p id="hud-phase-desc" class="hud-sub"></p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box">
+          <span class="stat-label">SPOOL LEFT</span>
+          <span id="hud-spool" class="stat-value">10.0</span>
+          <div class="spool-bar-bg"><div id="spool-bar-fill" class="spool-bar-fill"></div></div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">TARGETS</span>
+          <span id="hud-targets" class="stat-value">0 / 2</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">MIRROR ANGLE</span>
+          <span id="hud-angle" class="stat-value">+0°</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="770" height="550"></canvas>
+        <div id="hint-banner" class="hint-banner hidden"></div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-card">
+          <h3>Foundry Controls</h3>
+          <button id="btn-switch" class="btn btn-amber full-width" type="button">
+            ⚙ Toggle Switch (+45°) [Space]
+          </button>
+          <div class="btn-row">
+            <button id="btn-undo" class="btn btn-secondary" type="button">↩ Undo [Z]</button>
+            <button id="btn-reset" class="btn btn-secondary" type="button">↻ Reset [R]</button>
+          </div>
+          <button id="btn-hint" class="btn btn-ghost full-width" type="button">💡 Show Strategy Hint</button>
+          <button id="btn-mute" class="btn btn-ghost full-width" type="button">🔊 Sound: ON</button>
+        </div>
+
+        <div class="panel-card legend-card">
+          <h3>Hall Legend</h3>
+          <ul class="legend-list">
+            <li><span class="dot dot-active"></span> Active Bobbin (Aim &amp; Click in 8 directions)</li>
+            <li><span class="dot dot-target"></span> Target Crucible Bobbin (Wind all to win)</li>
+            <li><span class="dot dot-mirror"></span> Mirror Panel (Rotates +45° on switch)</li>
+            <li><span class="dot dot-wind"></span> Thermal Wind (0.5× with / 1.5× against)</li>
+            <li><span class="dot dot-cooling"></span> Cooling Slag (Number = moves left before hardening)</li>
+            <li><span class="dot dot-crust"></span> Solid Slag Crust (Blocks thread)</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ================= MODAL: PHASE COMPLETE / FAILED ================= -->
+  <div id="result-modal" class="modal hidden">
+    <div class="modal-card">
+      <div id="modal-badge" class="badge">SEAM COMPLETE</div>
+      <h2 id="modal-title">Phase Cleared!</h2>
+      <p id="modal-message"></p>
+      <div id="modal-stats" class="modal-stats"></div>
+      <div class="modal-actions">
+        <button id="modal-retry" class="btn btn-secondary" type="button">Replay Phase</button>
+        <button id="modal-next" class="btn btn-primary" type="button">Next Phase →</button>
+        <button id="modal-map" class="btn btn-ghost" type="button">Mission Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load levels before game engine -->
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
